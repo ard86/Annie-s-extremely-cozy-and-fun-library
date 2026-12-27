@@ -785,6 +785,40 @@ input,textarea{accent-color:var(--ink)}
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
+
+// Supply missing shelf controls and layout rules in the earlier page template.
+if (!$('saveWarning')) {
+  $('files').insertAdjacentHTML('beforebegin', `<div id="saveWarning" role="alert" hidden>
+ <span id="saveIssue"></span>
+ <button class="textbtn" data-act="backup">Export library</button>
+</div>`);
+}
+$('local').setAttribute('role','status');
+const shelfStyles=document.createElement('style');
+shelfStyles.textContent=`
+#bookShelf{min-width:0;width:100%;border:1px solid #2224;background:#fcfcfc;border-radius:5px;height:42px;font-size:16px;font-family:var(--sans);font-weight:400;padding:6px 10px;color:var(--ink)}
+@media(min-width:866px) and (max-width:970px){
+ header{display:flex;flex-wrap:wrap;justify-content:space-between;padding:17px 0 6px}
+ header nav{order:3;width:100%;justify-content:center;gap:30px}
+ .headline{padding:30px 0 23px;flex-wrap:wrap}
+ .headline h1{font-size:clamp(37px,5.9vw,50px)}
+ .artControl span{display:none}.artControl .ico{width:22px;height:22px}
+ .paletteBtn{font-size:12px;padding:8px 10px}
+}
+#saveWarning{
+ display:flex;align-items:center;justify-content:space-between;gap:12px;
+ padding:14px 0;border-bottom:1px solid var(--rule);color:#9d331d;font-size:14px
+}
+#saveWarning button{white-space:nowrap}
+#tabs .tab{white-space:nowrap}
+@media(max-width:460px){
+ #tabs{gap:8px;justify-content:space-between}
+ #tabs .tab{font-size:clamp(12px,3.55vw,14px)}
+}
+@media(max-width:350px){#tabs{gap:4px}}
+`;
+document.head.append(shelfStyles);
+
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
@@ -1174,7 +1208,7 @@ function putPhysical(host,b){
  const failed=()=>{
     if(brokenPhotos.has(url))return;
     brokenPhotos.add(url);
-    if(!tab)renderShelf();
+    if(onShelf())renderShelf();
     if(dialog.open&&opened===b.id&&$('jacket')&&!draft)paintJacket(b)
  };
  if(!b.linkedSpine){paintCrop(host,url,b.media.cut,failed);return}
@@ -1594,7 +1628,7 @@ async function enrichArt(b,force=false){
  if(m){
    assignImage(b,m);
    if(!b.example)save();
-   if(!tab)renderShelf()
+   if(onShelf())renderShelf()
  }
  if(dialog.open&&opened===b.id&&!draft&&$('jacket'))paintJacket(b);
  renderCaption(b)
